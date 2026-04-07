@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  phone         String?
+  createdAt     DateTime       @default(now())
+  consultations Consultation[]
+  reviews       Review[]
+}
+
+model Consultation {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  designerId  String
+  answers     String     // JSON string
+  briefing    String?    // JSON string - 자동 생성된 브리핑 카드
+  status      String     @default("pending") // pending, reviewed, treated
+  createdAt   DateTime   @default(now())
+  treatment   Treatment?
+  reviews     Review[]
+}
+
+model Treatment {
+  id              String       @id @default(cuid())
+  consultationId  String       @unique
+  consultation    Consultation @relation(fields: [consultationId], references: [id])
+  designerId      String
+  procedures      String       // JSON array
+  price           Int
+  memo            String?
+  nextVisitWeeks  Int?
+  suggestedNext   String?
+  matchLevel      String?      // same, partial, different
+  matchDetail     String?
+  rejectedService String?
+  rejectReason    String?
+  customerReaction String?
+  customerJob     String?
+  customerNote    String?
+  specialNote     String?
+  createdAt       DateTime     @default(now())
+}
+
+model Review {
+  id              String       @id @default(cuid())
+  consultationId  String
+  consultation    Consultation @relation(fields: [consultationId], references: [id])
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+  designerId      String
+  satisfaction    Int          // 1-10
+  matchScore      Int          // 1-10
+  complaints      String?      // JSON array
+  complaintDetail String?
+  revisitIntent   String?
+  feedback        String?
+  createdAt       DateTime     @default(now())
+}

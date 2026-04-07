@@ -1,0 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-acti-bg: #FFFFFF;
+  --color-acti-surface: #FAFAFA;
+  --color-acti-text: #1A1A1A;
+  --color-acti-secondary: #666666;
+  --color-acti-caption: #999999;
+  --color-acti-border: #E5E5E5;
+  --color-acti-accent: #A8C4E0;
+  --color-acti-accent-dark: #7BA3C9;
+  --color-acti-accent-light: #E8F0F8;
+  --color-acti-success: #34C759;
+  --color-acti-warning: #FF9500;
+
+  --color-acti-dark-bg: #111318;
+  --color-acti-dark-surface: #1C1F26;
+  --color-acti-dark-hover: #252830;
+  --color-acti-dark-border: #2E3138;
+  --color-acti-dark-text: #E8E8E8;
+  --color-acti-dark-secondary: #888888;
+
+  --font-sans: 'Noto Sans KR', -apple-system, sans-serif;
+  --font-serif: 'DM Serif Display', serif;
+}
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #FAFAFA;
+  --text: #1A1A1A;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+  --border: #E5E5E5;
+  --accent: #A8C4E0;
+  --accent-dark: #7BA3C9;
+  --accent-light: #E8F0F8;
+  --dark-bg: #111318;
+  --dark-surface: #1C1F26;
+  --dark-card: #252830;
+  --dark-text: #E8E8E8;
+  --dark-muted: #888888;
+}
+
+html { scroll-behavior: auto; }
+
+body {
+  font-family: 'Noto Sans KR', -apple-system, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #1A1A1A;
+}
+
+.acti-logo { font-family: 'DM Serif Display', serif; letter-spacing: 0.08em; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes slideInFromRight {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideInFromLeft {
+  from { transform: translateX(-30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.slide-in-right { animation: slideInFromRight 250ms ease-out; }
+.slide-in-left { animation: slideInFromLeft 250ms ease-out; }
+
+@keyframes checkCircle { to { stroke-dashoffset: 0; } }
+@keyframes checkMark { to { stroke-dashoffset: 0; } }
+@keyframes scaleIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes completeBounce {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.15); }
+  60%  { transform: scale(0.95); }
+  80%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
