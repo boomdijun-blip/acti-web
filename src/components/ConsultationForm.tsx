@@ -293,6 +293,28 @@ export default function ConsultationForm({ designer, surveyType, salonId }: Prop
     setAnswers(updated);
   };
 
+  // paired 질문(예: phoneLast4) 값 변경
+  const handlePairedChange = (val: string) => {
+    if (!currentQuestion?.pairedQuestion) return;
+    const updated = { ...answersRef.current, [currentQuestion.pairedQuestion.id]: val };
+    answersRef.current = updated;
+    setAnswers(updated);
+  };
+
+  // 본명 입력(성+이름)을 answers.name + lastName + firstName 세 키에 저장
+  const handleNamePartsChange = (last: string, first: string) => {
+    if (!currentQuestion) return;
+    const combined = (last + first).trim();
+    const updated = {
+      ...answersRef.current,
+      [currentQuestion.id]: combined,
+      lastName: last,
+      firstName: first,
+    };
+    answersRef.current = updated;
+    setAnswers(updated);
+  };
+
   // ── Specialty navigation ──
   const specialtyGoNext = () => {
     setSlideDirection("next");
@@ -507,8 +529,12 @@ export default function ConsultationForm({ designer, surveyType, salonId }: Prop
       }
       const name = answersRef.current["name"];
       const phone = answersRef.current["phoneLast4"];
+      const last = answersRef.current["lastName"];
+      const first = answersRef.current["firstName"];
       if (name) prefilled["name"] = name;
       if (phone) prefilled["phoneLast4"] = phone;
+      if (last) prefilled["lastName"] = last;
+      if (first) prefilled["firstName"] = first;
       prefilled["visitType"] = "return";
       answersRef.current = prefilled;
       setAnswers(prefilled);
@@ -792,6 +818,15 @@ export default function ConsultationForm({ designer, surveyType, salonId }: Prop
               value={answers[currentQuestion.id]}
               onChange={handleAnswer}
               onNext={goNext}
+              pairedValue={
+                currentQuestion.pairedQuestion
+                  ? (answers[currentQuestion.pairedQuestion.id] as string) || ""
+                  : undefined
+              }
+              onPairedChange={currentQuestion.pairedQuestion ? handlePairedChange : undefined}
+              lastNameValue={(answers.lastName as string) || ""}
+              firstNameValue={(answers.firstName as string) || ""}
+              onNamePartsChange={handleNamePartsChange}
               accentColor={typeMeta.color}
             />
           </motion.div>

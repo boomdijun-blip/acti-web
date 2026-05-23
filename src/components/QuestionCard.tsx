@@ -15,10 +15,29 @@ interface Props {
   onNext: () => void;
   pairedValue?: string;
   onPairedChange?: (val: string) => void;
+  // 본명 입력 (성/이름 분리) 전용 추가 핸들러
+  lastNameValue?: string;
+  firstNameValue?: string;
+  onNamePartsChange?: (last: string, first: string) => void;
   accentColor?: string;
 }
 
 const DEFAULT_ACCENT = "#A8C4E0";
+
+// 본명 검증 ───────────────────────────────────────────────
+const HANGUL_ONLY = /^[가-힣]+$/;
+const SUSPICIOUS_KEYWORDS = ["테스트", "test", "ai", "검증", "닉네임", "샘플", "더미", "demo"];
+
+function isValidNamePart(s: string, min: number, max: number): boolean {
+  if (!s) return false;
+  if (s.length < min || s.length > max) return false;
+  return HANGUL_ONLY.test(s);
+}
+
+function hasSuspiciousKeyword(full: string): boolean {
+  const lower = full.toLowerCase();
+  return SUSPICIOUS_KEYWORDS.some((k) => lower.includes(k));
+}
 
 export default function QuestionCard({
   question,
@@ -27,6 +46,9 @@ export default function QuestionCard({
   onNext,
   pairedValue,
   onPairedChange,
+  lastNameValue,
+  firstNameValue,
+  onNamePartsChange,
   accentColor = DEFAULT_ACCENT,
 }: Props) {
   const handleSelect = (optionValue: string) => {
@@ -48,7 +70,20 @@ export default function QuestionCard({
   let hintText = "";
 
   if (question.type === "text" && question.required) {
-    if (question.id === "phoneLast4") {
+    if (question.nameInput) {
+      const last = (lastNameValue || "").trim();
+      const first = (firstNameValue || "").trim();
+      const lastOK = isValidNamePart(last, 1, 2);
+      const firstOK = isValidNamePart(first, 1, 5);
+      const combined = last + first;
+      const suspicious = combined && hasSuspiciousKeyword(combined);
+      isNextEnabled = lastOK && firstOK && combined.length >= 2 && !suspicious;
+      if (!last && !first) hintText = "본명을 적어주세요";
+      else if (!HANGUL_ONLY.test(last + first)) hintText = "한글로만 적어주세요";
+      else if (!lastOK) hintText = "성을 1~2자로 적어주세요";
+      else if (!firstOK) hintText = "이름을 1~5자로 적어주세요";
+      else if (suspicious) hintText = "본명을 적어주세요 (별명/테스트 입력 불가)";
+    } else if (question.id === "phoneLast4") {
       isNextEnabled = /^\d{4}$/.test(textVal);
       hintText = isNextEnabled ? "" : "4자리를 입력해주세요";
     } else {
@@ -100,7 +135,46 @@ export default function QuestionCard({
       <div className="mt-6 flex flex-col gap-[10px]">
         {question.type === "text" && (
           <div className="flex flex-col gap-3">
-            {question.id === "phoneLast4" ? (
+            {question.nameInput ? (
+              <div className="flex gap-2 items-center">
+                <input
+                  value={lastNameValue || ""}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const filtered = raw.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, "").slice(0, 2);
+                    onNamePartsChange?.(filtered, firstNameValue || "");
+                  }}
+                  inputMode="text"
+                  maxLength={2}
+                  placeholder="성"
+                  aria-label="성"
+                  className="w-[88px] bg-[#FAFAFA] border-2 border-[#E5E5E5] rounded-xl text-[#1A1A1A] text-[18px] text-center font-medium focus:outline-none focus:bg-white transition-colors py-4 px-2 placeholder:text-[#BBB]"
+                  style={
+                    isValidNamePart((lastNameValue || "").trim(), 1, 2)
+                      ? { borderColor: accentColor }
+                      : {}
+                  }
+                />
+                <input
+                  value={firstNameValue || ""}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const filtered = raw.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, "").slice(0, 5);
+                    onNamePartsChange?.(lastNameValue || "", filtered);
+                  }}
+                  inputMode="text"
+                  maxLength={5}
+                  placeholder="이름"
+                  aria-label="이름"
+                  className="flex-1 bg-[#FAFAFA] border-2 border-[#E5E5E5] rounded-xl text-[#1A1A1A] text-[18px] text-center font-medium focus:outline-none focus:bg-white transition-colors py-4 px-2 placeholder:text-[#BBB]"
+                  style={
+                    isValidNamePart((firstNameValue || "").trim(), 1, 5)
+                      ? { borderColor: accentColor }
+                      : {}
+                  }
+                />
+              </div>
+            ) : question.id === "phoneLast4" ? (
               <input
                 value={textVal}
                 onChange={(e) => {

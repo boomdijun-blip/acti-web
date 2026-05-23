@@ -6,6 +6,10 @@ export interface Question {
   options?: { value: string; label: string; emoji?: string }[];
   required?: boolean;
   isAiGenerated?: boolean;
+  // 본명 입력 전용 UI (성+이름 분리). type="text"일 때 적용.
+  // 저장 시 answers[id]에는 "성+이름" 합친 문자열이 들어가고,
+  // 추가로 answers.lastName, answers.firstName도 저장됨.
+  nameInput?: boolean;
   pairedQuestion?: {
     id: string;
     text: string;
@@ -36,9 +40,11 @@ export const entryFlow: QuestionFlow = {
   questions: [
     {
       id: "name",
-      text: "이름 또는 닉네임",
-      subtext: "시술 때 불러드릴 이름이에요 ☺️",
+      text: "성함을 알려주세요",
+      subtext: "본명으로 적어주세요 (예: 김민수)",
       type: "text",
+      required: true,
+      nameInput: true,
       pairedQuestion: {
         id: "phoneLast4",
         text: "전화번호 뒷자리 4자리",
